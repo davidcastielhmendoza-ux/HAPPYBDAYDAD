@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Happy Birthday, Dave!</title>
+<meta name="claude:search" content="A birthday card website for a dad. Visitors blow out the candles on an interactive cake, which sets off confetti and a birthday message, followed by a short list of reasons he is the best. Looks like a bold, playful digital greeting card in navy and gold.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F6FF; --ink:#14213D; --muted:#4A5578; --rule:#C9D0EA; --gold:#FFC24B; --coral:#E4572E; --stage:#14213D;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --bg:#0D1630; --ink:#F4F6FF; --muted:#AEB8DA; --rule:#2A3766; --stage:#16224A; }
+}
+:root[data-theme="dark"]{ --bg:#0D1630; --ink:#F4F6FF; --muted:#AEB8DA; --rule:#2A3766; --stage:#16224A; }
+html{ scroll-padding-top:env(safe-area-inset-top,0px); }
+*,*::before,*::after{ box-sizing:border-box; }
+body{ margin:0; background:var(--bg); color:var(--ink); font-family:Figtree,system-ui,sans-serif; font-size:18px; line-height:1.6; }
+main{ max-width:760px; margin:0 auto; padding:56px 22px 72px; }
+h1{ font-family:"Young Serif",Georgia,serif; font-weight:400; font-size:clamp(3rem,13vw,6.5rem); line-height:.98; margin:0 0 20px; letter-spacing:-.02em; }
+.lead{ color:var(--muted); max-width:34ch; margin:0 0 36px; font-size:1.15rem; }
+.stage{ background:var(--stage); border-radius:28px; padding:28px 16px 22px; text-align:center; color:#F4F6FF; }
+.stage svg{ width:100%; max-width:380px; height:auto; display:block; margin:0 auto; }
+.candle{ cursor:pointer; outline:none; }
+.candle:focus-visible rect.hit{ stroke:#fff; stroke-width:2; stroke-dasharray:4 3; }
+.flame{ transform-box:fill-box; transform-origin:50% 100%; animation:flick .5s ease-in-out infinite alternate; transition:opacity .25s; }
+.candle:nth-child(2n) .flame{ animation-duration:.42s; }
+.candle.out .flame, .candle.out .glow{ opacity:0; }
+.glow{ transition:opacity .25s; }
+@keyframes flick{ from{ transform:scale(1,1) rotate(-3deg); } to{ transform:scale(.9,1.1) rotate(3deg); } }
+.status{ font-family:"Young Serif",Georgia,serif; font-size:1.5rem; margin:14px 12px 4px; min-height:2.4em; }
+.hint{ margin:0 0 14px; color:#AEB8DA; font-size:.95rem; }
+button.again{ font:inherit; font-weight:600; background:var(--gold); color:#14213D; border:0; border-radius:999px; padding:10px 22px; cursor:pointer; }
+button.again:focus-visible{ outline:3px solid #fff; outline-offset:3px; }
+button.again[hidden]{ display:none; }
+h2{ font-family:"Young Serif",Georgia,serif; font-weight:400; font-size:clamp(1.8rem,6vw,2.5rem); margin:64px 0 8px; }
+ul.reasons{ list-style:none; margin:0; padding:0; }
+ul.reasons li{ padding:18px 0; border-top:2px solid var(--rule); max-width:60ch; }
+ul.reasons li:last-child{ border-bottom:2px solid var(--rule); }
+.sign{ font-family:"Young Serif",Georgia,serif; font-size:1.6rem; margin:40px 0 0; }
+canvas#fx{ position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+@media (prefers-reduced-motion: reduce){ .flame{ animation:none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Happy Birthday, Dave!</h1>
+  <p class="lead">Before anything else, make a wish and blow out the candles.</p>
+
+  <section class="stage" aria-label="Birthday cake">
+    <svg viewBox="0 0 320 250" role="group" aria-label="Cake with five candles">
+      <ellipse cx="160" cy="226" rx="150" ry="14" fill="#0A1230" opacity=".5"/>
+      <rect x="36" y="150" width="248" height="72" rx="12" fill="#E4572E"/>
+      <rect x="62" y="108" width="196" height="48" rx="10" fill="#FFC24B"/>
+      <path d="M62 120c14 0 14 16 28 16s14-16 28-16 14 16 28 16 14-16 28-16 14 16 28 16 14-16 28-16V108H62z" fill="#FFF6E0"/>
+      <path d="M36 164c16 0 16 18 32 18s16-18 32 18c0 0 0-18 0-18" fill="none"/>
+      <path d="M36 160c20 0 20 22 40 22s20-22 40-22 20 22 40 22 20-22 40-22 20 22 40 22 20-22 28-22v-10H36z" fill="#FFF6E0"/>
+      <g id="candles"></g>
+    </svg>
+    <p class="status" id="status" aria-live="polite">5 candles to go.</p>
+    <p class="hint" id="hint">Tap each flame to blow it out.</p>
+    <button class="again" id="again" hidden>Light them again</button>
+  </section>
+
+  <h2>Why you’re the best</h2>
+  <ul class="reasons">
+    <li>You taught us that showing up matters more than showing off.</li>
+    <li>You always have a dad joke ready, even when nobody asked.</li>
+    <li>You make ordinary days feel like something worth celebrating.</li>
+    <li>You’re the first call when something breaks.</li>
+    <li>You’re proud of us, even for the small stuff.</li>
+  </ul>
+  <p class="sign">With love, from all of us.</p>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+(function(){
+  var NS="http://www.w3.org/2000/svg", xs=[98,129,160,191,222], cols=["#5B8DEF","#FFC24B","#E4572E","#FFC24B","#5B8DEF"];
+  var g=document.getElementById("candles"), status=document.getElementById("status"),
+      hint=document.getElementById("hint"), again=document.getElementById("again");
+  var reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function el(n,a,p){ var e=document.createElementNS(NS,n); for(var k in a)e.setAttribute(k,a[k]); if(p)p.appendChild(e); return e; }
+
+  xs.forEach(function(x,i){
+    var c=el("g",{"class":"candle",tabindex:0,role:"button","aria-label":"Candle "+(i+1)+", lit. Activate to blow out."},g);
+    el("rect",{"class":"hit",x:x-14,y:34,width:28,height:76,fill:"transparent"},c);
+    el("rect",{x:x-5,y:66,width:10,height:44,rx:2,fill:cols[i]},c);
+    el("rect",{x:x-5,y:76,width:10,height:5,fill:"#fff",opacity:.55},c);
+    el("rect",{x:x-5,y:90,width:10,height:5,fill:"#fff",opacity:.55},c);
+    el("circle",{"class":"glow",cx:x,cy:52,r:15,fill:"#FFC24B",opacity:.22},c);
+    el("path",{"class":"flame",d:"M"+x+" 36c7 9 8 16 0 25-8-9-7-16 0-25z",fill:"#FFB020"},c);
+    function toggle(){ if(!c.classList.contains("out")){ c.classList.add("out"); c.setAttribute("aria-label","Candle "+(i+1)+", out."); update(); } }
+    c.addEventListener("click",toggle);
+    c.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } });
+  });
+
+  function update(){
+    var left=g.querySelectorAll(".candle:not(.out)").length;
+    if(left===0){
+      status.textContent="Wish made. Happy birthday, Dave!";
+      hint.textContent="We hope it comes true.";
+      again.hidden=false; confetti();
+    } else {
+      status.textContent=left+(left===1?" candle":" candles")+" to go.";
+    }
+  }
+
+  again.addEventListener("click",function(){
+    g.querySelectorAll(".candle").forEach(function(c,i){ c.classList.remove("out"); c.setAttribute("aria-label","Candle "+(i+1)+", lit. Activate to blow out."); });
+    status.textContent="5 candles to go."; hint.textContent="Tap each flame to blow it out."; again.hidden=true;
+  });
+
+  var cv=document.getElementById("fx"), ctx=cv.getContext("2d"), parts=[], running=false;
+  function size(){ cv.width=innerWidth; cv.height=innerHeight; }
+  size(); addEventListener("resize",size);
+  function confetti(){
+    if(reduce) return;
+    var pal=["#FFC24B","#E4572E","#5B8DEF","#FFFFFF","#7BD88F"];
+    for(var i=0;i<160;i++){
+      parts.push({x:cv.width/2,y:cv.height*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*13-3,
+        s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:pal[i%pal.length],life:0});
+    }
+    if(!running){ running=true; requestAnimationFrame(tick); }
+  }
+  function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts=parts.filter(function(p){ return p.life<220 && p.y<cv.height+20; });
+    parts.forEach(function(p){
+      p.life++; p.vy+=.28; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/3,p.s,p.s*.6); ctx.restore();
+    });
+    if(parts.length) requestAnimationFrame(tick); else { running=false; ctx.clearRect(0,0,cv.width,cv.height); }
+  }
+})();
+</script>
+</body>
+</html>
